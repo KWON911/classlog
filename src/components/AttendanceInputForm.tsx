@@ -35,7 +35,7 @@ export function AttendanceInputForm({ selectedDate, students, entries, eventsByD
   const [conflicts, setConflicts] = useState<string[]>([])
   const rangeTooLong = (Date.parse(endDate) - Date.parse(startDate)) / 86400000 > 30
   const weekdays = useMemo(() => weekdayDatesInRange(startDate, endDate), [startDate, endDate])
-  const isClosed = (date: string) => !(allowSelectedDate && date === selectedDate) && isNonInstructionalDay(eventsByDate[date.replace(/-/g, '')] ?? [])
+  const isClosed = (date: string) => !(allowSelectedDate && date === selectedDate) && isNonInstructionalDay(eventsByDate[date.replace(/-/g, '')] ?? [], date)
   const dates = weekdays.filter((date) => !excludedDates.has(date) && !isClosed(date))
   const existingDates = new Set(entries.filter((entry) => entry.student_id === studentId).map((entry) => entry.date))
 
@@ -80,7 +80,7 @@ export function AttendanceInputForm({ selectedDate, students, entries, eventsByD
         <h3 id="attendance-input-title" className="text-base font-semibold text-gray-900">출결 입력</h3>
         <button type="button" disabled={saving} onClick={onClose} className="min-h-11 rounded-lg px-3 text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-50">닫기</button>
       </div>
-      <p className="mt-1 text-sm text-gray-600">하루는 같은 날짜로, 여러 날은 기간으로 입력하세요. 주말과 확인된 휴업일은 제외됩니다.</p>
+      <p className="mt-1 text-sm text-gray-600">하루는 같은 날짜로, 여러 날은 기간으로 입력하세요. 주말, 공휴일과 확인된 휴업일은 제외됩니다.</p>
       <fieldset disabled={saving} className="mt-4 min-w-0 space-y-4 disabled:opacity-60">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <label className="col-span-2 min-w-0 text-sm font-medium text-gray-700 sm:col-span-1">학생
@@ -140,7 +140,7 @@ export function AttendanceInputForm({ selectedDate, students, entries, eventsByD
       )}
       {conflicts.length === 0 && <button type="button" onClick={() => save()} disabled={!studentId || !dates.length || saving || rangeTooLong} className="mt-4 min-h-11 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">{saving ? '저장 중...' : `출결 저장 · ${dates.length}일 ${status}`}</button>}
       {message && <p role="status" className={`mt-3 text-sm ${success ? 'text-brand-700' : 'text-red-700'}`}>{message}</p>}
-      <p className="mt-3 text-xs text-gray-500">다른 달의 학사일정은 자동 확인되지 않습니다. 날짜를 확인해 주세요. 기존 기록은 확인 후 변경합니다.</p>
+      <p className="mt-3 text-xs text-gray-500">다른 달의 학교별 학사일정은 자동 확인되지 않습니다. 날짜를 확인해 주세요. 기존 기록은 확인 후 변경합니다.</p>
     </section>
   )
 }

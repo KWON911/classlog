@@ -70,6 +70,18 @@ describe('isNonInstructionalDay', () => {
     expect(isNonInstructionalDay([event({ name: '현장체험학습', type: '체험학습' })])).toBe(false)
   })
 
+  it('recognizes public holidays even when school events are missing', () => {
+    expect(isNonInstructionalDay([], '2027-01-01')).toBe(true)
+    expect(isNonInstructionalDay([event({ name: '신정' })], '2026-01-01')).toBe(true)
+    expect(isNonInstructionalDay([], '2027-02-09')).toBe(true)
+    expect(isNonInstructionalDay([], '2027-01-04')).toBe(false)
+  })
+
+  it('recognizes explicit NEIS holiday names beyond the confirmed annual calendar', () => {
+    expect(isNonInstructionalDay([event({ name: '추석 연휴' })], '2028-10-02')).toBe(true)
+    expect(isNonInstructionalDay([event({ name: '어린이날 행사' })])).toBe(false)
+  })
+
   it('returns false for no events', () => {
     expect(isNonInstructionalDay([])).toBe(false)
   })

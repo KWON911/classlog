@@ -31,6 +31,17 @@ vi.mock('../lib/hooks/useAllAttendance', () => ({
 afterEach(cleanup)
 
 describe('AttendancePage', () => {
+  it('marks New Year as closed without school settings or NEIS events', () => {
+    render(
+      <MemoryRouter initialEntries={['/attendance?date=20270101']}>
+        <AttendancePage />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('신정')).toBeInTheDocument()
+    expect(screen.getByText('신정 · 공휴일 (수업일 아님)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '이 날짜에도 출결 입력' })).toBeInTheDocument()
+  })
+
   it('combines monthly and cumulative views under the attendance summary tab', () => {
     render(
       <MemoryRouter>
