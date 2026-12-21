@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AttendanceEntry, SchoolEvent, SchoolEventByDate, Student } from '../lib/types'
 import type { AttendanceInput, AttendanceSaveResult } from '../lib/hooks/useAttendance'
+import { getKoreanPublicHolidayName } from '../lib/utils/koreanPublicHolidays'
 import { gradeScopeLabel, isNonInstructionalDay } from '../lib/utils/schoolEvents'
 import { AttendanceInputForm } from './AttendanceInputForm'
 import { AttendanceDeleteConfirmModal } from './AttendanceDeleteConfirmModal'
@@ -32,7 +33,8 @@ export function DailyStudentAttendance({ selectedDate, students, entries, loadin
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const deleteRef = useRef(false)
-  const isNonInstructional = isNonInstructionalDay(events)
+  const holidayName = getKoreanPublicHolidayName(selectedDate)
+  const isNonInstructional = isNonInstructionalDay(events, selectedDate)
   const showInput = !isNonInstructional || forceEnableInput
   const dayEntries = students.flatMap((student) => {
     const entry = entries.find((item) => item.student_id === student.id && item.date === selectedDate)
@@ -77,6 +79,7 @@ export function DailyStudentAttendance({ selectedDate, students, entries, loadin
   return (
     <div className="@container flex flex-col">
       <h2 className="text-lg font-semibold text-gray-900">{formatSelectedDateTitle(selectedDate)}</h2>
+      {holidayName && <p className="mt-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{holidayName} · 공휴일 (수업일 아님)</p>}
       {events.length > 0 && <div className="mt-3 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2">
         <p className="text-xs font-semibold text-brand-700">오늘의 학사일정</p>
         <ul className="mt-1 flex flex-col gap-0.5">{events.map((event, index) => <li key={index} className="text-sm text-brand-800">· {event.name} · {gradeScopeLabel(event)}</li>)}</ul>
@@ -91,7 +94,7 @@ export function DailyStudentAttendance({ selectedDate, students, entries, loadin
           const count = status === '출석' ? students.length - dayEntries.length : dayEntries.filter(({ entry }) => entry.status === status).length
           return <span key={status} className={`flex min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent px-1 py-2 @3xl:flex-row @3xl:gap-0 @3xl:px-3 ${status === '출석' ? 'bg-brand-50 text-brand-800 @3xl:border-brand-200' : count ? 'bg-amber-50 text-amber-900 @3xl:border-amber-200' : 'bg-white text-gray-500 @3xl:border-gray-200'}`}>
             <span className="whitespace-nowrap text-xs font-medium @3xl:text-sm">{status}</span>
-            <strong className="text-xl leading-tight tabular-nums @3xl:ml-1 @3xl:text-sm">{count}</strong>
+            <strong className="text-xl leading-tight tabular-nums @3xl:ml-1 @3xl:text-sm">{status === '출석' && isNonInstructional ? '—' : count}</strong>
           </span>
         })}
         </div>

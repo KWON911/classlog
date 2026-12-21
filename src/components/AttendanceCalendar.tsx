@@ -1,3 +1,4 @@
+import { getKoreanPublicHolidayName } from '../lib/utils/koreanPublicHolidays'
 import { isNonInstructionalDay, summarizeEventBadge } from '../lib/utils/schoolEvents'
 import { ATTENDANCE_STATUS_COLOR_CLASS } from '../lib/utils/attendanceStatusColors'
 import type { AttendanceEntry, AttendanceStatus, SchoolEventByDate } from '../lib/types'
@@ -94,14 +95,15 @@ export function AttendanceCalendar({
               ? (Object.entries(counts) as [AttendanceStatus, number][]).filter(([, count]) => count > 0)
               : []
             const events = eventsByDate?.[cell.date.replace(/-/g, '')] ?? []
-            const nonInstructional = isNonInstructionalDay(events)
+            const holidayName = getKoreanPublicHolidayName(cell.date)
+            const nonInstructional = isNonInstructionalDay(events, cell.date)
             const eventBadgeText = summarizeEventBadge(events)
 
             const cellStateClass = isSelected
               ? 'border-2 border-brand-700 bg-brand-50 shadow-sm'
               : 'border border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
 
-            const dayNumberClass = isSelected ? 'text-brand-800' : 'text-gray-600'
+            const dayNumberClass = holidayName ? 'text-red-700' : isSelected ? 'text-brand-800' : 'text-gray-600'
 
             return (
               <button
@@ -117,7 +119,7 @@ export function AttendanceCalendar({
 
                 <div className="mt-1.5 flex flex-col gap-1">
                   {nonInstructional ? (
-                    <span className={`${TAG_BASE_CLASS} bg-gray-200 text-gray-600`}>수업일 아님</span>
+                    <span className={`${TAG_BASE_CLASS} ${holidayName ? 'bg-red-50 text-red-700' : 'bg-gray-200 text-gray-600'}`} title={holidayName}>{holidayName ?? '수업일 아님'}</span>
                   ) : (
                     eventBadgeText && (
                       <span className={`${TAG_BASE_CLASS} bg-brand-50 text-brand-600`} title={eventBadgeText}>

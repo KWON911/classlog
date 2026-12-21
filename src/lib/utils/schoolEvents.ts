@@ -1,3 +1,4 @@
+import { getKoreanPublicHolidayName } from './koreanPublicHolidays'
 import type { SchoolEvent, SchoolEventByDate } from '../types'
 
 export function isEventRelevantToGrade(event: SchoolEvent, grade: string): boolean {
@@ -23,10 +24,17 @@ export function filterEventsByDateForGrade(eventsByDate: SchoolEventByDate, grad
  * event name must never silently block attendance input.
  */
 const NON_INSTRUCTIONAL_KEYWORDS = ['방학', '휴업', '휴교', '공휴일']
+const HOLIDAY_EVENT_NAMES = new Set([
+  '신정', '설날', '설연휴', '설날연휴', '삼일절', '3.1절', '3·1절', '어린이날',
+  '부처님오신날', '석가탄신일', '현충일', '광복절', '추석', '추석연휴',
+  '개천절', '한글날', '성탄절', '기독탄신일',
+])
 
-export function isNonInstructionalDay(events: SchoolEvent[]): boolean {
+export function isNonInstructionalDay(events: SchoolEvent[], date?: string): boolean {
+  if (date && getKoreanPublicHolidayName(date)) return true
   return events.some((event) =>
-    NON_INSTRUCTIONAL_KEYWORDS.some((keyword) => event.name.includes(keyword) || event.type.includes(keyword)),
+    NON_INSTRUCTIONAL_KEYWORDS.some((keyword) => event.name.includes(keyword) || event.type.includes(keyword)) ||
+    HOLIDAY_EVENT_NAMES.has(event.name.replace(/\s/g, '')),
   )
 }
 
