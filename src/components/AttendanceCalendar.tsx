@@ -119,7 +119,7 @@ export function AttendanceCalendar({
 
                 <div className="mt-1.5 flex flex-col gap-1">
                   {nonInstructional ? (
-                    <span className={`${TAG_BASE_CLASS} ${holidayName ? 'bg-red-50 text-red-700' : 'bg-gray-200 text-gray-600'}`} title={holidayName}>{holidayName ?? '수업일 아님'}</span>
+                    <span className={`${TAG_BASE_CLASS} bg-gray-200 text-gray-600`} title={holidayName}>수업일 아님</span>
                   ) : (
                     eventBadgeText && (
                       <span className={`${TAG_BASE_CLASS} bg-brand-50 text-brand-600`} title={eventBadgeText}>
