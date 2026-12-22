@@ -31,14 +31,23 @@ vi.mock('../lib/hooks/useAllAttendance', () => ({
 afterEach(cleanup)
 
 describe('AttendancePage', () => {
-  it('marks New Year as closed without school settings or NEIS events', () => {
+  it.each([
+    ['20270101', '신정'],
+    ['20250506', '대체공휴일(부처님오신날)'],
+    ['20250127', '임시공휴일'],
+    ['20260717', '제헌절'],
+    ['20270513', '부처님오신날'],
+    ['20270915', '추석'],
+  ])('marks %s as a non-instructional day without school settings or NEIS events', (date, holidayName) => {
     render(
-      <MemoryRouter initialEntries={['/attendance?date=20270101']}>
+      <MemoryRouter initialEntries={[`/attendance?date=${date}`]}>
         <AttendancePage />
       </MemoryRouter>,
     )
-    expect(screen.getByText('신정')).toBeInTheDocument()
-    expect(screen.getByText('신정 · 공휴일 (수업일 아님)')).toBeInTheDocument()
+    const badge = screen.getByTitle(holidayName)
+    expect(badge).toHaveTextContent('수업일 아님')
+    expect(badge).toHaveClass('bg-gray-200', 'text-gray-600')
+    expect(screen.getByText(`${holidayName} · 공휴일 (수업일 아님)`)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '이 날짜에도 출결 입력' })).toBeInTheDocument()
   })
 
